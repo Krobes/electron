@@ -3,11 +3,12 @@
 namespace Native\Electron\Traits;
 
 use Illuminate\Support\Facades\Http;
-
-use function Laravel\Prompts\intro;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait HandlesZephpyr
 {
+    protected ?SymfonyStyle $io = null;
+
     private function baseUrl(): string
     {
         return str(config('nativephp-internal.zephpyr.host'))->finish('/');
@@ -15,7 +16,7 @@ trait HandlesZephpyr
 
     private function checkAuthenticated()
     {
-        intro('Checking authentication…');
+        $this->io?->section('Checking authentication…');
 
         return Http::acceptJson()
             ->withToken(config('nativephp-internal.zephpyr.token'))

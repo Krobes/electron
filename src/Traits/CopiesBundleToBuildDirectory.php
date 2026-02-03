@@ -2,13 +2,14 @@
 
 namespace Native\Electron\Traits;
 
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Filesystem;
-
-use function Laravel\Prompts\warning;
 
 trait CopiesBundleToBuildDirectory
 {
     use CopiesToBuildDirectory;
+
+    protected ?SymfonyStyle $io = null;
 
     protected static string $bundlePath = 'build/__nativephp_app_bundle';
 
@@ -43,11 +44,11 @@ trait CopiesBundleToBuildDirectory
 
     public function warnUnsecureBuild(): void
     {
-        warning('===================================================================');
-        warning('                    * * * INSECURE BUILD * * *');
-        warning('===================================================================');
-        warning('Secure app bundle not found! Building with exposed source files.');
-        warning('See https://nativephp.com/docs/publishing/building#security');
-        warning('===================================================================');
+        $this->io?->warning('===================================================================');
+        $this->io?->warning('                    * * * INSECURE BUILD * * *');
+        $this->io?->warning('===================================================================');
+        $this->io?->warning('Secure app bundle not found! Building with exposed source files.');
+        $this->io?->warning('See https://nativephp.com/docs/publishing/building#security');
+        $this->io?->warning('===================================================================');
     }
 }

@@ -47,7 +47,7 @@ it('can copy the default CA certificate from php-bin', function ($mock) {
     {
         use CopiesCertificateAuthority;
 
-        public function run()
+        public function run(): void
         {
             $this->copyCertificateAuthorityCertificate();
         }

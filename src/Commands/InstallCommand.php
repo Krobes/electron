@@ -6,12 +6,7 @@ use Illuminate\Console\Command;
 use Native\Electron\Traits\Installer;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
-
-use function Laravel\Prompts\confirm;
-use function Laravel\Prompts\info;
-use function Laravel\Prompts\intro;
-use function Laravel\Prompts\note;
-use function Laravel\Prompts\outro;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'native:install',
@@ -21,13 +16,15 @@ class InstallCommand extends Command
 {
     use Installer;
 
+    protected ?SymfonyStyle $io = null;
+
     protected $signature = 'native:install
         {--force : Overwrite existing files by default}
         {--installer=npm : The package installer to use: npm, yarn or pnpm}';
 
     public function handle(): void
     {
-        intro('Publishing NativePHP Service Provider...');
+        $this->io?->section('Publishing NativePHP Service Provider...');
 
         $withoutInteraction = $this->option('no-interaction');
 
@@ -46,7 +43,7 @@ class InstallCommand extends Command
 
         $shouldPromptForServe = ! $withoutInteraction && ! $this->option('force');
 
-        if ($shouldPromptForServe && confirm('Would you like to start the NativePHP development server', false)) {
+        if ($shouldPromptForServe && $this->io?->confirm('Would you like to start the NativePHP development server', false)) {
             $this->call('native:serve', [
                 '--installer' => $installer,
                 '--no-dependencies',
@@ -54,7 +51,7 @@ class InstallCommand extends Command
             ]);
         }
 
-        outro('NativePHP scaffolding installed successfully.');
+        $this->io?->success('NativePHP scaffolding installed successfully.');
     }
 
     private function installComposerScript()
@@ -67,7 +64,7 @@ class InstallCommand extends Command
         $composerScripts = $composer->scripts ?? (object) [];
 
         if ($composerScripts->{'native:dev'} ?? false) {
-            note('native:dev script already installed... skipping.');
+            $this->io?->note('native:dev script already installed... skipping.');
 
             return;
         }
@@ -84,6 +81,6 @@ class InstallCommand extends Command
             json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL
         );
 
-        note('native:dev script installed!');
+        $this->io?->note('native:dev script installed!');
     }
 }

@@ -5,9 +5,8 @@ namespace Native\Electron\Commands;
 use Illuminate\Console\Command;
 use Native\Electron\Traits\PatchesPackagesJson;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Filesystem;
-
-use function Laravel\Prompts\intro;
 
 #[AsCommand(
     name: 'native:reset',
@@ -17,11 +16,13 @@ class ResetCommand extends Command
 {
     use PatchesPackagesJson;
 
+    protected ?SymfonyStyle $io = null;
+
     protected $signature = 'native:reset {--with-app-data : Clear the app data as well}';
 
     public function handle(): int
     {
-        intro('Clearing build and dist directories...');
+        $this->io?->section('Clearing build and dist directories...');
 
         $filesystem = new Filesystem;
 

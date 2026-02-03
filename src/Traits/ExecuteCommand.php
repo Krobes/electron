@@ -4,11 +4,13 @@ namespace Native\Electron\Traits;
 
 use Illuminate\Support\Facades\Process;
 
-use function Laravel\Prompts\note;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait ExecuteCommand
 {
     use LocatesPhpBinary;
+
+    protected ?SymfonyStyle $io = null;
 
     protected function executeCommand(
         string $command,
@@ -30,7 +32,7 @@ trait ExecuteCommand
             ],
         ];
 
-        note('Fetching latest dependencies…');
+        $this->io->note('Fetching latest dependencies…');
 
         Process::path(__DIR__.'/../../resources/js/')
             ->env($envs[$type])

@@ -9,9 +9,7 @@ use Native\Electron\Traits\Installer;
 use Native\Electron\Traits\InstallsAppIcon;
 use Native\Electron\Traits\PatchesPackagesJson;
 use Symfony\Component\Console\Attribute\AsCommand;
-
-use function Laravel\Prompts\intro;
-use function Laravel\Prompts\note;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'native:serve',
@@ -25,13 +23,15 @@ class DevelopCommand extends Command
     use InstallsAppIcon;
     use PatchesPackagesJson;
 
+    protected ?SymfonyStyle $io = null;
+
     protected $signature = 'native:serve {--no-queue} {--D|no-dependencies} {--installer=npm}';
 
     public function handle(): void
     {
-        intro('Starting NativePHP dev server…');
+        $this->io?->section('Starting NativePHP dev server…');
 
-        note('Fetching latest dependencies…');
+        $this->io?->note('Fetching latest dependencies…');
 
         if (! $this->option('no-dependencies')) {
             $this->installNPMDependencies(
@@ -41,7 +41,7 @@ class DevelopCommand extends Command
             );
         }
 
-        note('Starting NativePHP app');
+        $this->io?->note('Starting NativePHP app');
 
         if (PHP_OS_FAMILY === 'Darwin') {
             $this->patchPlist();

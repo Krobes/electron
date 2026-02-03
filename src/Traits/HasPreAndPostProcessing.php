@@ -4,14 +4,12 @@ namespace Native\Electron\Traits;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Process;
-
-use function Laravel\Prompts\error;
-use function Laravel\Prompts\intro;
-use function Laravel\Prompts\note;
-use function Laravel\Prompts\outro;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait HasPreAndPostProcessing
 {
+    protected ?SymfonyStyle $io = null;
+
     public function preProcess(): void
     {
         $config = collect(config('nativephp.prebuild'));
@@ -20,11 +18,11 @@ trait HasPreAndPostProcessing
             return;
         }
 
-        intro('Running pre-process commands...');
+        $this->io?->section('Running pre-process commands...');
 
         $this->runProcess($config);
 
-        outro('Pre-process commands completed.');
+        $this->io?->success('Pre-process commands completed.');
     }
 
     public function postProcess(): void
@@ -35,17 +33,17 @@ trait HasPreAndPostProcessing
             return;
         }
 
-        intro('Running post-process commands...');
+        $this->io?->section('Running post-process commands...');
 
         $this->runProcess($config);
 
-        outro('Post-process commands completed.');
+        $this->io?->success('Post-process commands completed.');
     }
 
     private function runProcess(Collection $configCommands): void
     {
         $configCommands->each(function ($command) {
-            note("Running command: {$command}");
+            $this->io?->note("Running command: {$command}");
 
             if (is_array($command)) {
                 $command = implode(' && ', $command);
@@ -59,12 +57,12 @@ trait HasPreAndPostProcessing
                 });
 
             if (! $result->successful()) {
-                error("Command failed: {$command}");
+                $this->io?->error("Command failed: {$command}");
 
                 return;
             }
 
-            note("Command successful: {$command}");
+            $this->io?->note("Command successful: {$command}");
         });
     }
 }

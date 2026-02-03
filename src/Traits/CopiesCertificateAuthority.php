@@ -2,18 +2,17 @@
 
 namespace Native\Electron\Traits;
 
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Path;
-
-use function Laravel\Prompts\error;
-use function Laravel\Prompts\intro;
-use function Laravel\Prompts\warning;
 
 trait CopiesCertificateAuthority
 {
+    protected ?SymfonyStyle $io = null;
+
     protected function copyCertificateAuthorityCertificate(): void
     {
         try {
-            intro('Copying latest CA Certificate...');
+            $this->io?->section('Copying latest CA Certificate...');
 
             $phpBinaryDirectory = base_path('vendor/nativephp/php-bin/');
 
@@ -21,7 +20,7 @@ trait CopiesCertificateAuthority
             $certFilePath = Path::join($phpBinaryDirectory, $certificateFileName);
 
             if (! file_exists($certFilePath)) {
-                warning('CA Certificate not found at '.$certFilePath.'. Skipping copy.');
+                $this->io?->warning('CA Certificate not found at '.$certFilePath.'. Skipping copy.');
 
                 return;
             }
@@ -36,7 +35,7 @@ trait CopiesCertificateAuthority
                 throw new \Exception('copy() failed for an unknown reason.');
             }
         } catch (\Throwable $e) {
-            error('Failed to copy CA Certificate: '.$e->getMessage());
+            $this->io?->error('Failed to copy CA Certificate: '.$e->getMessage());
         }
     }
 }

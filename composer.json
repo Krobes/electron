@@ -33,7 +33,6 @@
     "require": {
         "php": "^8.3",
         "illuminate/contracts": "^10.0|^11.0|^12.0",
-        "laravel/prompts": "^0.1.1|^0.2|^0.3",
         "nativephp/laravel": "^1.0",
         "nativephp/php-bin": "^1.0",
         "spatie/laravel-package-tools": "^1.16.4",

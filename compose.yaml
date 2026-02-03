@@ -1,0 +1,9 @@
+services:
+  php:
+    container_name: native-php-electron
+    build:
+      context: docker/php
+    ports:
+      - '9000:9000'
+    volumes:
+      - ./:/var/www/html

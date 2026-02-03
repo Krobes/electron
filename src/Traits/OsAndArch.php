@@ -2,10 +2,11 @@
 
 namespace Native\Electron\Traits;
 
-use function Laravel\Prompts\select;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait OsAndArch
 {
+    protected ?SymfonyStyle $io = null;
     // Available OS in Build and Publish commands
     protected function getAvailableOs(): array
     {
@@ -26,10 +27,10 @@ trait OsAndArch
     {
         $os = $os ?? false;
         if (! in_array($this->argument('os'), $this->getAvailableOs()) || ! $os) {
-            $os = select(
-                label: 'Please select the operating system to build for',
-                options: $this->getAvailableOs(),
-                default: $this->getDefaultOs(),
+            $os = $this->io->choice(
+                'Please select the operating system to build for',
+                $this->getAvailableOs(),
+                $this->getDefaultOs()
             );
         }
 
@@ -58,10 +59,10 @@ trait OsAndArch
     {
         $arch = $arch ?? false;
         if (! in_array($this->argument('arch'), ($a = $this->getArchitectureForOs($os))) || ! $arch) {
-            $arch = select(
-                label: 'Please select Processor Architecture',
-                options: $a,
-                default: 'all'
+            $arch = $this->io?->choice(
+                'Please select Processor Architecture',
+                $a,
+                'all'
             );
         }
 

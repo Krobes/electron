@@ -18,10 +18,9 @@ use Native\Electron\Traits\LocatesPhpBinary;
 use Native\Electron\Traits\PatchesPackagesJson;
 use Native\Electron\Traits\PrunesVendorDirectory;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Finder\Finder;
 use ZipArchive;
-
-use function Laravel\Prompts\intro;
 
 #[AsCommand(
     name: 'native:bundle',
@@ -45,6 +44,8 @@ class BundleCommand extends Command
     private string $zipPath;
 
     private string $zipName;
+
+    protected ?SymfonyStyle $io = null;
 
     public function handle(): int
     {
@@ -91,21 +92,21 @@ class BundleCommand extends Command
         $this->preProcess();
 
         $this->setAppNameAndVersion();
-        intro('Copying App to build directory...');
+        $this->io?->section('Copying App to build directory...');
 
         // We update composer.json later,
         $this->copyToBuildDirectory();
 
         $this->newLine();
-        intro('Cleaning .env file...');
+        $this->io?->section('Cleaning .env file...');
         $this->cleanEnvFile();
 
         $this->newLine();
-        intro('Copying app icons...');
+        $this->io?->section('Copying app icons...');
         $this->installIcon();
 
         $this->newLine();
-        intro('Pruning vendor directory');
+        $this->io?->section('Pruning vendor directory');
         $this->pruneVendorDirectory();
 
         $this->cleanEnvFile();
@@ -187,7 +188,7 @@ class BundleCommand extends Command
         if (! empty($composerJson['repositories'])) {
 
             $this->newLine();
-            intro('Patching composer.json in development mode…');
+            $this->io?->section('Patching composer.json in development mode…');
 
             $filteredRepo = array_filter($composerJson['repositories'],
                 fn ($repository) => $repository['type'] !== 'path');
@@ -223,7 +224,7 @@ class BundleCommand extends Command
     private function addFilesToZip(ZipArchive $zip): void
     {
         $this->newLine();
-        intro('Creating zip archive…');
+        $this->io?->section('Creating zip archive…');
 
         $finder = (new Finder)->files()
             ->followLinks()
@@ -300,7 +301,7 @@ class BundleCommand extends Command
 
     private function sendToZephpyr()
     {
-        intro('Uploading zip to Zephpyr…');
+        $this->io?->section('Uploading zip to Zephpyr…');
 
         return Http::acceptJson()
             ->timeout(300) // 5 minutes
@@ -312,7 +313,7 @@ class BundleCommand extends Command
 
     private function fetchLatestBundle(): bool
     {
-        intro('Fetching latest bundle…');
+        $this->io?->section('Fetching latest bundle…');
 
         $response = Http::acceptJson()
             ->withToken(config('nativephp-internal.zephpyr.token'))

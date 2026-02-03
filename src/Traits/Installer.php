@@ -2,21 +2,20 @@
 
 namespace Native\Electron\Traits;
 
-use function Laravel\Prompts\confirm;
-use function Laravel\Prompts\error;
-use function Laravel\Prompts\note;
-use function Laravel\Prompts\select;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 trait Installer
 {
     use ExecuteCommand;
 
+    protected ?SymfonyStyle $io = null;
+
     protected function installNPMDependencies(bool $force, ?string $installer = 'npm', bool $withoutInteraction = false): void
     {
         $shouldPrompt = $force || $withoutInteraction;
 
-        if ($shouldPrompt || confirm('Would you like to install the NativePHP NPM dependencies?', true)) {
-            note('Installing NPM dependencies (This may take a while)...');
+        if ($shouldPrompt || $this->io->confirm('Would you like to install the NativePHP NPM dependencies?', true)) {
+            $this->io->note('Installing NPM dependencies (This may take a while)...');
 
             if (! $installer) {
                 $this->installDependencies(withoutInteraction: $withoutInteraction);
@@ -31,7 +30,7 @@ trait Installer
     {
         [$installer, $command] = $this->getInstallerAndCommand(installer: $installer);
 
-        note("Installing NPM dependencies using the {$installer} package manager...");
+        $this->io->note("Installing NPM dependencies using the {$installer} package manager...");
         $this->executeCommand(command: $command, withoutInteraction: $withoutInteraction);
     }
 
@@ -46,10 +45,10 @@ trait Installer
     protected function getInstaller(string $installer): int|string
     {
         if (! array_key_exists($installer, $this->getCommandArrays())) {
-            error("Invalid installer ** {$installer} ** provided.");
+            $this->io->error("Invalid installer ** {$installer} ** provided.");
             $keys = array_keys($this->getCommandArrays());
             $techs = implode(', ', $keys);
-            $installer = select('Choose one of the following installers: '.$techs, $keys, 0);
+            $installer = $this->io->choice('Choose one of the following installers: '.$techs, $keys, 0);
         }
 
         return $installer;

@@ -12,16 +12,17 @@ namespace Native\Electron\Traits;
 use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
-
-use function Laravel\Prompts\warning;
 
 trait CopiesToBuildDirectory
 {
     abstract protected function buildPath(string $path = ''): string;
 
     abstract protected function sourcePath(string $path = ''): string;
+
+    protected ?SymfonyStyle $io = null;
 
     public array $cleanupExcludeFiles = [
         // .git and dev directories
@@ -119,7 +120,7 @@ trait CopiesToBuildDirectory
                     }
                 }
             } catch (Throwable $e) {
-                warning('[WARNING] '.$e->getMessage().', file: '.$item->getPathname());
+                $this->io?->warning('[WARNING] '.$e->getMessage().', file: '.$item->getPathname());
             }
         }
 

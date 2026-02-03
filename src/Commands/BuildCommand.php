@@ -16,9 +16,8 @@ use Native\Electron\Traits\OsAndArch;
 use Native\Electron\Traits\PatchesPackagesJson;
 use Native\Electron\Traits\PrunesVendorDirectory;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Process\Process as SymfonyProcess;
-
-use function Laravel\Prompts\intro;
 
 #[AsCommand(
     name: 'native:build',
@@ -46,6 +45,8 @@ class BuildCommand extends Command
     private string $buildCommand;
 
     private string $buildOS;
+
+    protected ?SymfonyStyle $io = null;
 
     protected function buildPath(string $path = ''): string
     {
@@ -87,7 +88,7 @@ class BuildCommand extends Command
         $this->updateElectronDependencies();
 
         $this->newLine();
-        intro('Copying Bundle to build directory...');
+        $this->io?->section('Copying Bundle to build directory...');
         $this->copyBundleToBuildDirectory();
         $this->keepRequiredDirectories();
 
@@ -95,7 +96,7 @@ class BuildCommand extends Command
         $this->copyCertificateAuthorityCertificate();
 
         $this->newLine();
-        intro('Copying app icons...');
+        $this->io?->section('Copying app icons...');
         $this->installIcon();
 
         $this->buildOrPublish();
@@ -110,22 +111,22 @@ class BuildCommand extends Command
         $this->updateElectronDependencies();
 
         $this->newLine();
-        intro('Copying App to build directory...');
+        $this->io?->section('Copying App to build directory...');
         $this->copyToBuildDirectory();
 
         $this->newLine();
         $this->copyCertificateAuthorityCertificate();
 
         $this->newLine();
-        intro('Cleaning .env file...');
+        $this->io?->section('Cleaning .env file...');
         $this->cleanEnvFile();
 
         $this->newLine();
-        intro('Copying app icons...');
+        $this->io?->section('Copying app icons...');
         $this->installIcon();
 
         $this->newLine();
-        intro('Pruning vendor directory');
+        $this->io?->section('Pruning vendor directory');
         $this->pruneVendorDirectory();
 
         $this->buildOrPublish();
@@ -170,7 +171,7 @@ class BuildCommand extends Command
     private function updateElectronDependencies(): void
     {
         $this->newLine();
-        intro('Updating Electron dependencies...');
+        $this->io?->section('Updating Electron dependencies...');
         Process::path(__DIR__.'/../../resources/js/')
             ->env($this->getEnvironmentVariables())
             ->forever()
@@ -182,7 +183,7 @@ class BuildCommand extends Command
     private function buildOrPublish(): void
     {
         $this->newLine();
-        intro((($this->buildCommand == 'publish') ? 'Publishing' : 'Building')." for {$this->buildOS}");
+        $this->io?->section((($this->buildCommand == 'publish') ? 'Publishing' : 'Building')." for {$this->buildOS}");
         Process::path(__DIR__.'/../../resources/js/')
             ->env($this->getEnvironmentVariables())
             ->forever()
